@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jorb</title>
+  </head>
+
+  <body>
+    <img id="jorb-image" src="" />
+    <input type="range" id="slider" min="0.1" max="1" step="0.01" value="0.5" />
+    <p id="rainbow-text">
+      <span class="rainbow-char">A</span>
+      <span class="rainbow-char">w</span>
+      <span class="rainbow-char">a</span>
+      <span class="rainbow-char">w</span>
+      <span class="rainbow-char">a</span>
+      <span class="rainbow-char">w</span>
+      <span class="rainbow-char">a</span>
+      <span class="rainbow-char">w</span>
+      <span class="rainbow-char">a</span>
+    </p>
+  </body>
+
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      gap: 18px;
+      margin: 0;
+    }
+
+    #rainbow-text {
+      display: flex;
+      flex-direction: row;
+      gap: 5px;
+      font-family: fantasy, monospace, Courier, "Courier New", "Times New Roman",
+        Times, serif;
+    }
+
+    #jorb-image {
+      max-width: 50vw;
+    }
+
+    .rainbow-char {
+      color: black;
+    }
+  </style>
+
+  <script>
+    /**
+     * apply 60fps because it is the most common refresh rate and it makes the slider easier to work
+     * for 30fps devices they can't go beyond 30fps
+     * for 120fps or 144fps devices they can't go beyond 60fps
+     *
+     * unit: millisecond
+     */
+    const baseFrameInterval = 16.67;
+
+    const jorbImageEl = document.getElementById("jorb-image");
+    const sliderEl = document.getElementById("slider");
+    const imgAmount = 39;
+    const rainbowCharStyles = document.querySelectorAll(".rainbow-char");
+    const hueBias = 2;
+
+    let imgCount = 0;
+    let lastTime = 0;
+    let deltaTime = 0;
+
+    let hue = 0;
+
+    function nextImg(timestamp) {
+      if (timestamp === undefined) {
+        requestAnimationFrame(nextImg); // wait until timestamp is not undefined, i don't fucking know why
+        return;
+      }
+
+      deltaTime += timestamp - lastTime;
+      lastTime = timestamp;
+      const frameInterval = baseFrameInterval / parseFloat(sliderEl.value);
+
+      if (deltaTime >= frameInterval) {
+        jorbImageEl.src = `${imgCount}.png`;
+        imgCount = (imgCount + 1) % imgAmount;
+        deltaTime = 0;
+
+        rainbowCharStyles.forEach((e, i) => {
+          e.style.color = `hsl(${hue}, 100%, 50%)`;
+          hue = (hue + hueBias / parseFloat(sliderEl.value)) % 360;
+        });
+      }
+
+      requestAnimationFrame(nextImg);
+    }
+
+    nextImg();
+  </script>
+</html>
